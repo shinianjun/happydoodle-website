@@ -8,8 +8,9 @@ body {
     font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen',
         'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue',
         sans-serif;
-    height: 100vh;
-    overflow: hidden;
+    min-height: 100vh;
+    overflow-x: hidden;
+    overflow-y: auto;
     position: relative;
     background-color: #f1f3f3;
 }
@@ -73,7 +74,7 @@ body::before {
 .container {
     position: relative;
     width: 100%;
-    height: 100vh;
+    min-height: 100vh;
     display: flex;
     flex-direction: column;
     z-index: 2;
@@ -91,16 +92,6 @@ body::before {
     display: block;
 }
 
-.floating-images {
-    position: fixed;
-    top: 0;
-    left: 0;
-    width: 100vw;
-    height: 100vh;
-    pointer-events: none;
-    z-index: 1.5;
-}
-
 .main-content {
     flex: 1;
     display: flex;
@@ -111,97 +102,67 @@ body::before {
     z-index: 2;
 }
 
-.floating-image {
-    position: absolute;
-    border-radius: 16px;
-    overflow: hidden;
-    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
-    /* background: #fff; */
-    transition: transform 0.3s ease;
-    /* 从中心点偏移 */
-    transform-origin: center center;
+/* 图片画廊样式 */
+.image-gallery {
+    padding: 60px 40px;
+    position: relative;
+    z-index: 2;
+    background: transparent;
 }
 
-.floating-image img {
+.gallery-container {
+    max-width: 1400px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: repeat(8, 1fr);
+    gap: 20px;
+    padding: 0;
+}
+
+.gallery-item {
+    position: relative;
+    border-radius: 20px;
+    overflow: hidden;
+    aspect-ratio: 1;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+    transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    background: #fff;
+    cursor: pointer;
+}
+
+.gallery-item::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: linear-gradient(135deg, rgba(42, 162, 211, 0.1) 0%, rgba(251, 146, 60, 0.1) 100%);
+    opacity: 0;
+    transition: opacity 0.4s ease;
+    z-index: 1;
+    pointer-events: none;
+}
+
+.gallery-item:hover {
+    transform: translateY(-8px) scale(1.02);
+    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.15);
+}
+
+.gallery-item:hover::before {
+    opacity: 1;
+}
+
+.gallery-item img {
     width: 100%;
     height: 100%;
     object-fit: cover;
     display: block;
+    transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
-/* 图片位置和大小 - 围绕中心形成圆形分布，避免重叠和遮挡文字 */
-/* 使用精确的圆形分布，距离中心约400-480px，给文字区域（约800px宽）留出足够空间 */
-/* 9张图片均匀分布在圆周上，每张约40度间隔，避免重叠，整体向上偏移60px */
-.image-1 {
-    width: 120px;
-    height: 120px;
-    top: calc(50vh - 400px);
-    left: calc(50vw - 60px);
-    transform: rotate(-8deg);
-}
-
-.image-2 {
-    width: 150px;
-    height: 150px;
-    top: calc(50vh - 400px);
-    left: calc(50vw + 220px);
-    transform: rotate(12deg);
-}
-
-.image-3 {
-    width: 180px;
-    height: 180px;
-    top: calc(50vh - 330px);
-    left: calc(50vw - 440px);
-    transform: rotate(-15deg);
-}
-
-.image-4 {
-    width: 140px;
-    height: 140px;
-    top: calc(50vh - 180px);
-    left: calc(50vw + 400px);
-    transform: rotate(15deg);
-}
-
-.image-5 {
-    width: 160px;
-    height: 160px;
-    top: calc(50vh + 120px);
-    left: calc(50vw - 460px);
-    transform: rotate(-12deg);
-}
-
-.image-6 {
-    width: 130px;
-    height: 130px;
-    top: calc(50vh + 240px);
-    left: calc(50vw + 250px);
-    transform: rotate(8deg);
-}
-
-.image-7 {
-    width: 110px;
-    height: 110px;
-    top: calc(50vh - 50px);
-    left: calc(50vw - 500px);
-    transform: rotate(-15deg);
-}
-
-.image-8 {
-    width: 170px;
-    height: 170px;
-    top: calc(50vh + 40px);
-    left: calc(50vw + 370px);
-    transform: rotate(-7deg);
-}
-
-.image-9 {
-    width: 100px;
-    height: 100px;
-    top: calc(50vh + 260px);
-    left: calc(50vw - 50px);
-    transform: rotate(-18deg);
+.gallery-item:hover img {
+    transform: scale(1.1);
 }
 
 .hero-content {
@@ -268,10 +229,11 @@ body::before {
     margin-top: 8px;
     width: auto;
     max-width: none;
-    display: flex;
+    display: inline-flex;
     align-items: center;
     justify-content: center;
     gap: 8px;
+    text-decoration: none;
 }
 
 .download-button:hover {
@@ -408,8 +370,13 @@ body::before {
         min-height: 100vh;
     }
 
-    .floating-images {
-        display: none;
+    .image-gallery {
+        padding: 40px 20px;
+    }
+    
+    .gallery-container {
+        grid-template-columns: repeat(4, 1fr);
+        gap: 12px;
     }
     .hero-title {
         font-size: 38px;
